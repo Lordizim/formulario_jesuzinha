@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formulário Pessoal</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 16px;
+      padding: 40px;
+      max-width: 700px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    h1 {
+      text-align: center;
+      font-size: 28px;
+      color: #1a1a2e;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #888;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      color: #1a1a2e;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+    label .optional { font-weight: 400; color: #999; }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 15px;
+      transition: border-color 0.3s;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #302b63;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #302b63, #24243e);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      margin-top: 10px;
+    }
+    .submit-btn:hover { opacity: 0.9; }
+
+    .success-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+    .success-overlay.show { display: flex; }
+    .success-modal {
+      background: #fff;
+      border-radius: 20px;
+      padding: 40px 36px;
+      max-width: 440px;
+      width: 90%;
+      text-align: center;
+      animation: pop 0.4s ease;
+    }
+    @keyframes pop {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .success-modal .icon {
+      font-size: 60px;
+      margin-bottom: 10px;
+    }
+    .success-modal h2 {
+      color: #1a1a2e;
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+    .success-modal p {
+      color: #555;
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+    .success-modal .btn-ok {
+      background: linear-gradient(135deg, #302b63, #24243e);
+      color: #fff;
+      border: none;
+      padding: 12px 40px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .success-modal .btn-ok:hover { opacity: 0.85; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Formulário Pessoal</h1>
+    <p class="subtitle">Compartilhe um pouco sobre você</p>
+
+    <form id="personalForm" onsubmit="return false;">
+      <div class="form-group">
+        <label for="nome">Nome completo <span style="color:#ff4757;">*</span></label>
+        <input type="text" id="nome" name="nome" placeholder="Seu nome completo" required>
+      </div>
+
+      <div class="form-group">
+        <label for="idade">Idade <span style="color:#ff4757;">*</span></label>
+        <input type="number" id="idade" name="idade" placeholder="Sua idade" min="1" max="120" required>
+      </div>
+
+      <div class="form-group">
+        <label for="turno">Turno <span style="color:#ff4757;">*</span></label>
+        <select id="turno" name="turno" required>
+          <option value="">Selecione um turno</option>
+          <option value="manha">Manhã</option>
+          <option value="tarde">Tarde</option>
+          <option value="integral">Integral</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="turma">Turma <span style="color:#ff4757;">*</span></label>
+        <select id="turma" name="turma" required>
+          <option value="">Selecione sua turma</option>
+          <option value="6-ano">6º Ano</option>
+          <option value="7-ano">7º Ano</option>
+          <option value="8-ano">8º Ano</option>
+          <option value="9-ano">9º Ano</option>
+          <option value="1-ano">1º Ano</option>
+          <option value="3-regular">3º Regular</option>
+          <option value="3-informatica">3º Informática</option>
+          <option value="1-administracao">1º Administração</option>
+          <option value="1-agronegocio">1º Agronegócio</option>
+          <option value="2-alimentos">2º Alimentos</option>
+        </select>
+      </div>
+
+
+
+      <div class="form-group">
+        <label for="materia-fav">Qual sua matéria favorita? <span style="color:#ff4757;">*</span></label>
+        <input type="text" id="materia-fav" name="materia_fav" placeholder="Ex: Matemática, Português..." required>
+      </div>
+
+      <div class="form-group">
+        <label for="materia-define">Qual matéria define você? <span style="color:#ff4757;">*</span></label>
+        <input type="text" id="materia-define" name="materia_define" placeholder="Ex: História, Biologia..." required>
+      </div>
+
+      <div class="form-group">
+        <label for="materia-importante">Qual matéria você acha mais importante? <span style="color:#ff4757;">*</span></label>
+        <input type="text" id="materia-importante" name="materia_importante" placeholder="Ex: Matemática, Português..." required>
+      </div>
+
+      <div class="form-group">
+        <label for="estuda-casa">Você estuda em casa? <span style="color:#ff4757;">*</span></label>
+        <select id="estuda-casa" name="estuda_casa" required>
+          <option value="">Selecione</option>
+          <option value="sim">Sim</option>
+          <option value="nao">Não</option>
+          <option value="as-vezes">Às vezes</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="profissao">Qual profissão quer exercer no futuro? <span style="color:#ff4757;">*</span></label>
+        <input type="text" id="profissao" name="profissao" placeholder="Ex: Médico, Programador, Engenheiro..." required>
+      </div>
+
+      <button type="submit" class="submit-btn">Enviar</button>
+      <div style="text-align:center;margin-top:15px;">
+        <button type="button" onclick="acessarAdmin()" style="background:none;border:none;color:#888;font-size:13px;cursor:pointer;text-decoration:underline;">Acesso Admin</button>
+      </div>
+    </form>
+
+  </div>
+
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-modal">
+      <div class="icon">&#127881;</div>
+      <h2 id="successName">Obrigado!</h2>
+      <p id="successMsg">Seus dados foram enviados com sucesso!</p>
+      <button class="btn-ok" onclick="document.getElementById('successOverlay').classList.remove('show')">Fechar</button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://vpusxicgrcapqamyssxf.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_UEMV-fPYuucf0mt3dWIwPQ_BnPLrmWB';
+
+    const palavrasBloqueadas = [
+      'comer', 'xvideos', 'xvideo', 'porn', 'porno', 'pornografia',
+      'viado', 'viadinho', 'otario', 'otária', 'puta', 'puto', 'putinha', 'putinho',
+      'caralho', 'porra', 'merda', 'bosta', 'foda', 'foder', 'fude', 'fudendo',
+      'cusão', 'cusao', 'cuzão', 'cuzão', 'cú', 'cu',
+      'arrombado', 'arrombada', 'babaca', 'idiota', 'burro', 'burra',
+      'desgraça', 'desgraca', 'desgraçado', 'desgraçada',
+      'filho da puta', 'filha da puta', 'vsf', 'tnc', 'fdp',
+      'vagabundo', 'vagabunda', 'lixo', 'escroto', 'escrota', 'trouxa', 'trouxão',
+      'putaria', 'safado', 'safada', 'piranha', 'prostituta', 'prostituto',
+      'vadia', 'vadio', 'galinha', 'paspalho', 'paspalha',
+      'imbecil', 'retardado', 'retardada', 'deficiente',
+      'chupa', 'chupar', 'chupeta', 'boquete', 'bqt',
+      'sexo', 'sexual', 'transar', 'tesão', 'tesao', 'tarado', 'tarada',
+      'masturba', 'masturbação', 'masturbacao', 'gozar', 'gozada',
+      'nude', 'nudes', 'pelado', 'pelada', 'nu', 'nua',
+      'siririca', 'punheta', 'buceta', 'bct', 'ppk', 'xereca',
+      'mamilo', 'peito', 'bundinha', 'bunda', 'rabo',
+      'corno', 'cornudo', 'chifrudo', 'otário', 'otaria',
+      'palhaço', 'palhaco', 'anão', 'anao', 'verme',
+      'nojento', 'nojenta', 'nojo', 'repugnante',
+      'cachorra', 'cachorro', 'vaca', 'boi',
+      'pqp', 'vtnc', 'vtnc', 'ktn', 'ktnc', 'fdp', 'kct', 'krl', 'mrd', 'bst', 'vs fuder',
+      'vai tomar no cu', 'vai tomar no cú',
+      'se fuder', 'se foder', 'fodase', 'foda-se',
+      'pau no cu', 'pau no cú', 'rola', 'piroca', 'pica',
+      'gay', 'veado', 'bicha', 'bixinha', 'bixinha', 'bix4', 'bich4',
+      'v14d0', 'v14d1nh0', 'put4', 'put1nh4', 's4f4d0', 's4f4d4',
+      'lésbica', 'lesbica', 'sapatão', 'sapatao',
+      'traveco', 'travesti', 'transformista',
+      'macaco', 'macaca', 'preto', 'preta', 'negro', 'negra',
+      'judeu', 'judeia', 'cigano', 'cigana',
+      'morte', 'matar', 'assassinar', 'suicídio', 'suicidio',
+      'droga', 'drogado', 'drogada', 'cocaina', 'cocaína', 'maconha',
+      'craque', 'crack', 'lolo', 'loló', 'lança', 'lancaperfume'
+    ];
+
+    function contemPalavraOfensiva(texto) {
+      let lower = texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      lower = lower.replace(/[4@]/g, 'a').replace(/[3€]/g, 'e').replace(/[1!|]/g, 'i').replace(/[0]/g, 'o').replace(/[5$]/g, 's');
+      return palavrasBloqueadas.some(p => {
+        const regex = new RegExp('\\b' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+        return regex.test(lower);
+      });
+    }
+
+    function validarCampos() {
+      const campos = [
+        { id: 'nome', label: 'Nome' },
+        { id: 'materia-fav', label: 'Matéria favorita' },
+        { id: 'materia-define', label: 'Matéria que te define' },
+        { id: 'materia-importante', label: 'Matéria mais importante' }
+      ];
+
+      for (const campo of campos) {
+        const el = document.getElementById(campo.id);
+        if (el && contemPalavraOfensiva(el.value)) {
+          alert('Por favor, deixe de ser imaturo e preencha de maneira certa, preencha esse formulário com seriedade e não brinque com o nosso trabalho.\n\nASS: 3º EMTI');
+          el.focus();
+          el.style.borderColor = '#ff4757';
+          return false;
+        }
+        if (el) el.style.borderColor = '';
+      }
+      return true;
+    }
+
+    function acessarAdmin() {
+      const senha = prompt('Digite a senha de admin:');
+      if (senha === 'admin2009') {
+        window.location.href = 'admin.html';
+      } else if (senha !== null) {
+        alert('Senha incorreta!');
+      }
+    }
+
+    const turmaSelect = document.getElementById('turma');
+    const allTurmaOptions = Array.from(turmaSelect.options);
+
+    document.getElementById('turno').addEventListener('change', function() {
+      const selected = turmaSelect.value;
+      turmaSelect.innerHTML = '';
+
+      if (!this.value) {
+        turmaSelect.innerHTML = '<option value="">Selecione um turno primeiro</option>';
+        turmaSelect.disabled = true;
+      } else if (this.value === 'manha') {
+        turmaSelect.disabled = false;
+        turmaSelect.innerHTML = '<option value="">Selecione sua turma</option>';
+        const opts = ['6-ano','7-ano','8-ano','9-ano','3-regular'];
+        opts.forEach(val => {
+          const original = allTurmaOptions.find(o => o.value === val);
+          if (original) {
+            const clone = original.cloneNode(true);
+            if (['6-ano','7-ano','8-ano','9-ano'].includes(val)) {
+              clone.textContent = original.textContent.replace('º Ano', 'º Matutino');
+            }
+            turmaSelect.appendChild(clone);
+          }
+        });
+      } else if (this.value === 'tarde') {
+        turmaSelect.disabled = false;
+        turmaSelect.innerHTML = '<option value="">Selecione sua turma</option>';
+        ['6-ano','7-ano','8-ano','9-ano'].forEach(val => {
+          const original = allTurmaOptions.find(o => o.value === val);
+          if (original) {
+            const clone = original.cloneNode(true);
+            clone.textContent = original.textContent.replace('º Ano', 'º Vespertino');
+            turmaSelect.appendChild(clone);
+          }
+        });
+      } else if (this.value === 'integral') {
+        turmaSelect.disabled = false;
+        turmaSelect.innerHTML = '<option value="">Selecione sua turma</option>';
+        ['1-administracao','1-agronegocio','2-alimentos','3-informatica'].forEach(val => {
+          const original = allTurmaOptions.find(o => o.value === val);
+          if (original) turmaSelect.appendChild(original.cloneNode(true));
+        });
+      }
+
+      turmaSelect.value = (allTurmaOptions.find(o => o.value === selected) && turmaSelect.querySelector(`option[value="${selected}"]`)) ? selected : '';
+    });
+
+    document.getElementById('personalForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      if (!validarCampos()) return;
+      const data = new FormData(this);
+      const nome = data.get('nome').trim();
+
+      const resCheck = await fetch(SUPABASE_URL + '/rest/v1/equipes?nome=ilike.' + encodeURIComponent(nome) + '&select=nome', {
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+      });
+      if (resCheck.ok) {
+        const existentes = await resCheck.json();
+        if (existentes.length > 0) {
+          alert('Você já enviou o formulário! Não é permitido enviar mais de uma vez.');
+          return;
+        }
+      }
+      const payload = {
+        nome: data.get('nome'),
+        idade: parseInt(data.get('idade')),
+        turma: data.get('turma'),
+        turno: data.get('turno'),
+        materia_fav: data.get('materia_fav'),
+        materia_define: data.get('materia_define'),
+        materia_importante: data.get('materia_importante'),
+        estuda_casa: data.get('estuda_casa'),
+        profissao: data.get('profissao')
+      };
+
+      try {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/equipes', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          alert('Erro ao enviar: ' + (err.message || err.details || JSON.stringify(err)));
+        } else {
+          const nome = data.get('nome');
+          document.getElementById('successName').textContent = 'Obrigado, ' + nome + '!';
+          document.getElementById('successMsg').textContent = 'Seus dados foram enviados com sucesso. Em breve entraremos em contato!';
+          document.getElementById('successOverlay').classList.add('show');
+          this.reset();
+        }
+      } catch (err) {
+        alert('Erro de conexão: ' + err.message);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Admin</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      min-height: 100vh;
+      padding: 30px;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 16px;
+      padding: 30px;
+      max-width: 1200px;
+      margin: 0 auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    h1 {
+      text-align: center;
+      color: #1a1a2e;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #888;
+      margin-bottom: 25px;
+      font-size: 14px;
+    }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+      margin-bottom: 35px;
+    }
+    .chart-card {
+      background: #f8f8ff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    .chart-card h3 {
+      text-align: center;
+      color: #1a1a2e;
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+    .stat-card {
+      background: linear-gradient(135deg, #302b63, #24243e);
+      color: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      animation: fadeUp 0.6s ease;
+    }
+    .stat-card .number {
+      font-size: 32px;
+      font-weight: 700;
+    }
+    .stat-card .label {
+      font-size: 13px;
+      opacity: 0.8;
+      margin-top: 4px;
+    }
+    @keyframes fadeUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    th {
+      background: #302b63;
+      color: #fff;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tr:hover { background: #f5f5ff; }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+    .filter-bar input, .filter-bar select {
+      padding: 8px 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      flex: 1;
+      min-width: 150px;
+    }
+    .filter-bar input:focus, .filter-bar select:focus {
+      outline: none;
+      border-color: #302b63;
+    }
+    .filter-bar label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #888;
+      font-size: 18px;
+    }
+    .error {
+      text-align: center;
+      padding: 40px;
+      color: #ff4757;
+      font-size: 18px;
+    }
+    .login-box {
+      max-width: 400px;
+      margin: 80px auto;
+      background: #fff;
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      text-align: center;
+    }
+    .login-box h2 {
+      color: #1a1a2e;
+      margin-bottom: 20px;
+    }
+    .login-box input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 15px;
+    }
+    .login-box input:focus {
+      outline: none;
+      border-color: #302b63;
+    }
+    .login-box button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #302b63, #24243e);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .login-box button:hover { opacity: 0.9; }
+    .login-error {
+      color: #ff4757;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="loginBox" class="login-box">
+  <h2>Acesso Restrito</h2>
+  <input type="password" id="passwordInput" placeholder="Digite a senha" onkeydown="if(event.key==='Enter') checkPassword()">
+  <button onclick="checkPassword()">Entrar</button>
+  <div id="loginError" class="login-error"></div>
+</div>
+
+<div id="adminContent" class="container" style="display:none;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <h1 style="margin:0;">Painel Administrativo</h1>
+    <button onclick="lockPanel()" style="background:#ff4757;color:#fff;border:none;padding:8px 18px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:opacity 0.2s;" onmouseover="this.style.opacity=0.85" onmouseout="this.style.opacity=1">Sair</button>
+  </div>
+  <p class="subtitle">Dados cadastrados no formulário</p>
+
+  <div id="loading" class="loading">Carregando...</div>
+
+  <div id="dashboard" style="display:none;">
+    <div class="stats-row" id="statsRow"></div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>Turno</h3>
+        <canvas id="chartTurno"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Estuda em Casa?</h3>
+        <canvas id="chartEstuda"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Idade</h3>
+        <canvas id="chartIdade"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Turma</h3>
+        <canvas id="chartTurma"></canvas>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <label>Filtrar:</label>
+      <input type="text" id="filterNome" placeholder="Nome" oninput="filtrarTabela()">
+      <select id="filterTurno" onchange="filtrarTabela()">
+        <option value="">Todos turnos</option>
+        <option value="Manhã">Manhã</option>
+        <option value="Tarde">Tarde</option>
+        <option value="Integral">Integral</option>
+      </select>
+      <select id="filterTurma" onchange="filtrarTabela()">
+        <option value="">Todas turmas</option>
+      </select>
+    </div>
+    <div id="tableWrapper" style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Data</th>
+            <th>Nome</th>
+            <th>Idade</th>
+            <th>Turno</th>
+            <th>Turma</th>
+            <th>Mat. Favorita</th>
+            <th>Mat. te Define</th>
+            <th>Mat. + Importante</th>
+            <th>Estuda em Casa?</th>
+            <th>Profissão Futura</th>
+            <th style="width:60px;">Ação</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://vpusxicgrcapqamyssxf.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_UEMV-fPYuucf0mt3dWIwPQ_BnPLrmWB';
+
+  const labels = {
+    turno: { manha: 'Manhã', tarde: 'Tarde', integral: 'Integral' },
+    estuda: { sim: 'Sim', nao: 'Não', 'as-vezes': 'Às vezes' }
+  };
+
+  const cores = [
+    '#6c5ce7', '#a29bfe', '#fd79a8', '#e84393', '#00b894', '#55efc4',
+    '#fdcb6e', '#ffeaa7', '#e17055', '#fab1a0', '#0984e3', '#74b9ff',
+    '#d63031', '#ff7675', '#00cec9', '#81ecec', '#f8a5c2', '#778beb',
+    '#63cdda', '#cf6a87', '#786fa6', '#e15f41', '#4a69bd', '#b8e994'
+  ];
+  let charts = {};
+
+  function lockPanel() {
+    document.getElementById('adminContent').style.display = 'none';
+    document.getElementById('loginBox').style.display = 'block';
+    document.getElementById('passwordInput').value = '';
+    document.getElementById('passwordInput').focus();
+  }
+
+  function checkPassword() {
+    const pwd = document.getElementById('passwordInput').value;
+    if (pwd === 'admin2009') {
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('adminContent').style.display = 'block';
+      loadData();
+    } else {
+      document.getElementById('loginError').textContent = 'Senha incorreta!';
+    }
+  }
+
+  function contar(arr) {
+    const map = {};
+    arr.forEach(v => { map[v] = (map[v] || 0) + 1; });
+    return map;
+  }
+
+  function criarGrafico(id, tipo, labels, dados, label) {
+    if (charts[id]) charts[id].destroy();
+    const ctx = document.getElementById(id).getContext('2d');
+    charts[id] = new Chart(ctx, {
+      type: tipo,
+      data: {
+        labels,
+        datasets: [{
+          label,
+          data: dados,
+          backgroundColor: cores.slice(0, labels.length).map(c => c + 'dd'),
+          borderColor: cores.slice(0, labels.length),
+          borderWidth: 3,
+          hoverOffset: 15
+        }]
+      },
+      options: {
+        responsive: true,
+        animation: {
+          animateRotate: true,
+          animateScale: true,
+          duration: 1500,
+          easing: 'easeOutElastic'
+        },
+        hover: {
+          animationDuration: 300,
+          onHover: (e, el) => { e.native.target.style.cursor = el.length ? 'pointer' : 'default'; }
+        },
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { font: { size: 12, weight: 'bold' }, boxWidth: 14, padding: 14, color: '#2d3436' }
+          }
+        }
+      }
+    });
+  }
+
+  function criarBarra(id, labels, dados, label) {
+    if (charts[id]) charts[id].destroy();
+    const ctx = document.getElementById(id).getContext('2d');
+    charts[id] = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label,
+          data: dados,
+          backgroundColor: cores.slice(0, labels.length).map(c => c + 'cc'),
+          borderColor: cores.slice(0, labels.length),
+          borderWidth: 2,
+          borderRadius: 6,
+          hoverBackgroundColor: cores.slice(0, labels.length)
+        }]
+      },
+      options: {
+        responsive: true,
+        animation: {
+          duration: 1500,
+          easing: 'easeOutBounce'
+        },
+        hover: {
+          animationDuration: 300
+        },
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 1, font: { weight: 'bold' } }, grid: { color: '#dfe6e9' } },
+          x: { ticks: { font: { weight: 'bold' } }, grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  async function loadData() {
+    try {
+      const res = await fetch(SUPABASE_URL + '/rest/v1/equipes?order=created_at.desc', {
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY
+        }
+      });
+      if (!res.ok) throw new Error('Erro ao carregar dados');
+      const data = await res.json();
+
+      document.getElementById('loading').style.display = 'none';
+      if (!data.length) {
+        document.getElementById('loading').textContent = 'Nenhum cadastro encontrado.';
+        document.getElementById('loading').style.display = 'block';
+        return;
+      }
+
+      document.getElementById('dashboard').style.display = 'block';
+
+      const turnos = data.map(r => labels.turno[r.turno] || r.turno);
+      const estuda = data.map(r => labels.estuda[r.estuda_casa] || r.estuda_casa);
+      const idades = data.map(r => r.idade);
+      const turmas = data.map(r => r.turma);
+
+      const countTurno = contar(turnos);
+      const countEstuda = contar(estuda);
+      const countIdade = contar(idades);
+      const countTurma = contar(turmas);
+
+      const stats = [
+        { label: 'Total', value: data.length },
+        { label: 'Manhã', value: countTurno['Manhã'] || 0 },
+        { label: 'Tarde', value: countTurno['Tarde'] || 0 },
+        { label: 'Integral', value: countTurno['Integral'] || 0 }
+      ];
+
+      const statsRow = document.getElementById('statsRow');
+      statsRow.innerHTML = '';
+      stats.forEach((s, i) => {
+        const div = document.createElement('div');
+        div.className = 'stat-card';
+        div.style.animationDelay = (i * 0.1) + 's';
+        div.innerHTML = `<div class="number">${s.value}</div><div class="label">${s.label}</div>`;
+        statsRow.appendChild(div);
+      });
+
+      criarGrafico('chartTurno', 'doughnut', Object.keys(countTurno), Object.values(countTurno), 'Turno');
+      criarGrafico('chartEstuda', 'pie', Object.keys(countEstuda), Object.values(countEstuda), 'Estuda em Casa');
+      criarBarra('chartIdade', Object.keys(countIdade).sort((a,b) => a-b), Object.keys(countIdade).sort((a,b) => a-b).map(k => countIdade[k]), 'Idade');
+      criarGrafico('chartTurma', 'doughnut', Object.keys(countTurma), Object.values(countTurma), 'Turma');
+
+      window.todosDados = data;
+
+      const turmasSet = new Set(data.map(r => r.turma));
+      const filterTurma = document.getElementById('filterTurma');
+      [...turmasSet].sort().forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t;
+        opt.textContent = t;
+        filterTurma.appendChild(opt);
+      });
+
+      renderTabela(data);
+    } catch (err) {
+      document.getElementById('loading').textContent = 'Erro ao carregar: ' + err.message;
+      document.getElementById('loading').className = 'error';
+    }
+  }
+
+  async function excluirRegistro(id, btn) {
+    const nome = btn.getAttribute('data-nome');
+    if (!confirm(`Tem certeza que deseja excluir o registro de "${nome}"?`)) return;
+    btn.disabled = true;
+    btn.textContent = '...';
+    try {
+      const res = await fetch(SUPABASE_URL + '/rest/v1/equipes?id=eq.' + id, {
+        method: 'DELETE',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Prefer': 'return=minimal'
+        }
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || res.statusText);
+      }
+      loadData();
+    } catch (err) {
+      alert('Erro ao excluir: ' + err.message + '\n\nExecute o SQL de permissão DELETE no Supabase!');
+      btn.disabled = false;
+      btn.textContent = 'Excluir';
+    }
+  }
+
+  function renderTabela(data) {
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = '';
+    data.forEach(row => {
+      const tr = document.createElement('tr');
+      const dataObj = new Date(row.created_at);
+      const dataFmt = dataObj.toLocaleDateString('pt-BR') + ' ' + dataObj.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'});
+      tr.innerHTML = `
+        <td>${row.id}</td>
+        <td>${dataFmt}</td>
+        <td><strong>${row.nome}</strong></td>
+        <td>${row.idade}</td>
+        <td>${labels.turno[row.turno] || row.turno}</td>
+        <td>${row.turma}</td>
+        <td>${row.materia_fav}</td>
+        <td>${row.materia_define}</td>
+        <td>${row.materia_importante}</td>
+          <td>${labels.estuda[row.estuda_casa] || row.estuda_casa}</td>
+          <td>${row.profissao || '-'}</td>
+          <td><button onclick="excluirRegistro(${row.id}, this)" data-nome="${row.nome.replace(/"/g, '&quot;')}" style="background:#ff4757;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12px;font-weight:600;">Excluir</button></td>
+        `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function filtrarTabela() {
+    const nome = document.getElementById('filterNome').value.toLowerCase();
+    const turno = document.getElementById('filterTurno').value;
+    const turma = document.getElementById('filterTurma').value;
+
+    const filtrado = window.todosDados.filter(r => {
+      const matchNome = r.nome.toLowerCase().includes(nome);
+      const matchTurno = !turno || (labels.turno[r.turno] || r.turno) === turno;
+      const matchTurma = !turma || r.turma === turma;
+      return matchNome && matchTurno && matchTurma;
+    });
+
+    renderTabela(filtrado);
+  }
+</script>
+</body>
+</html>
